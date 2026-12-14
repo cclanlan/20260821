@@ -72,6 +72,7 @@ body.is-embed { padding-bottom: 12px; }
 .lang { display: flex; gap: 6px; }
 
 .lang button,
+.composer button,
 .row button,
 .reply-actions button,
 .explain-hit,
@@ -199,12 +200,26 @@ textarea {
 
 input[type="search"] { font-family: var(--sans); }
 
+.composer,
 .row,
 .reply-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
+}
+
+.composer button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #f7f3ea;
+  border-color: var(--ink);
+}
+
+.intake {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
 }
 
 .row button,
@@ -214,16 +229,23 @@ input[type="search"] { font-family: var(--sans); }
   min-height: 44px;
 }
 
+.composer button,
 .row button,
-.reply-actions button {
-  flex: 0 1 auto;
-  white-space: nowrap;
-}
+.reply-actions button,
+.use,
+.kept button {
   border-radius: 4px;
   border: 1px solid var(--green);
   background: transparent;
   color: var(--green);
   padding: 8px 12px;
+}
+
+.composer button,
+.row button,
+.reply-actions button {
+  flex: 0 1 auto;
+  white-space: nowrap;
 }
 
 .primary,

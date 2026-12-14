@@ -1,24 +1,53 @@
 import { siteConfig } from "./config.js";
 import { explanations } from "./explanations.js";
+import {
+  MAX_FILE_BYTES,
+  decodeTextBytes,
+  fileKind,
+  joinLetter,
+  looksLikeText,
+  textFromDocxBytes,
+  textFromPdfBytes,
+  textFromRtf,
+} from "./intake.js";
 import { composeReply, matchLetter, searchExplanations } from "./match.js";
+import { recognizeImage } from "./ocr.js";
 
 const STRINGS = {
   en: {
     mark: "Letter desk",
-    sub: "Paste a CRA letter. Get a plain-language reply you can keep.",
+    sub: "Paste, upload, photograph, or speak a CRA letter. Get a plain-language reply you can keep.",
     disclaimer: "Preliminary help only. This is not a CRA filing, not official tax advice, and not a substitute for the firm.",
     disclaimerMore: "CRA is the Canada Revenue Agency. The letter stays in this browser. This page does not upload it.",
     letterHeading: "The letter",
-    letterNote: "Lay the letter here. Take your social insurance number out first if it is printed on it.",
+    letterNote: "Paste, upload a file, add a photo, or speak. Take your social insurance number out first if it is printed on it.",
     letterLabel: "CRA letter",
+    composerLabel: "Ways to add the letter",
+    uploadFile: "Upload a file",
+    takePhoto: "Take a photo",
+    uploadPhoto: "Upload a photo",
+    speak: "Speak",
+    speakStop: "Stop speaking",
     write: "Write a reply",
     sample: "Try a sample letter",
     clearLetter: "Clear letter",
-    privacy: "Clear letter removes the paste. A reply already on screen stays until you replace it. Nothing on this page is sent to CRA.",
+    privacy: "Clear letter removes what you added. A reply already on screen stays until you replace it. Files and photos are read on this page and are not uploaded. Speech uses your browser’s recognition; on some browsers that sends the audio to the browser’s own speech service, and only the words come back to this page.",
     replyHeading: "Your reply",
     replyNote: "Take this with you. It is not a copy of the letter.",
-    replyEmpty: "A reply will appear here after you paste a letter or choose a saved explanation.",
-    needLetter: "Paste a letter first, or choose a saved explanation below.",
+    replyEmpty: "A reply will appear here after you add a letter or choose a saved explanation.",
+    needLetter: "Add a letter first (paste, upload, photo, or speech), or choose a saved explanation below.",
+    readingFile: "Reading the file on this page. It is not uploaded.",
+    readingPhoto: "Reading the photo on this page. It is not uploaded.",
+    added: "Added to the letter box. You can add more, then write a reply.",
+    fileTooBig: "That file is over 12 MB. Use a smaller file, or paste the words.",
+    fileKind: "This page cannot read that file type. Use text, PDF, Word (.docx), or RTF, or take a photo.",
+    fileEmpty: "No readable words in that file. Try another file, or paste the words.",
+    noTextLayer: "That PDF has no text layer. Take a photo of the page, or paste the words.",
+    photoEmpty: "No words were read from that photo. Try a clearer JPEG or PNG, or paste the words.",
+    speechOn: "Listening. Press Stop speaking when you are done. The words are added to the letter box.",
+    speechOff: "Stopped speaking.",
+    speechMissing: "This browser cannot take speech. Paste, upload, or add a photo instead.",
+    speechError: "Speech did not work. Try again, or paste the words.",
     copy: "Copy",
     download: "Download",
     keep: "Keep on this browser",
@@ -47,20 +76,38 @@ const STRINGS = {
   },
   zh: {
     mark: "信函台",
-    sub: "粘贴一封 CRA 信函，得到一份可以留存的白话回复。",
+    sub: "粘贴、上传、拍照或口述一封 CRA 信函，得到一份可以留存的白话回复。",
     disclaimer: "仅为初步说明。这不是向加拿大税务局（CRA）申报，不是正式税务意见，也不能代替事务所。",
     disclaimerMore: "CRA 即加拿大税务局。信函只留在这个浏览器里。本页不会上传它。",
     letterHeading: "信函",
-    letterNote: "把信放在这里。如果信上印有社会保险号（SIN），请先删掉。",
+    letterNote: "把信放在这里：粘贴、上传文件、拍照，或口述。如果信上印有社会保险号（SIN），请先删掉。",
     letterLabel: "CRA 信函",
+    composerLabel: "加入信函的方式",
+    uploadFile: "上传文件",
+    takePhoto: "拍照",
+    uploadPhoto: "上传照片",
+    speak: "口述",
+    speakStop: "停止口述",
     write: "写成回复",
     sample: "试用一封样例信",
     clearLetter: "清除信函",
-    privacy: "清除信函会去掉粘贴的内容。屏幕上已有的回复会保留到你替换它为止。本页不会把任何内容发给 CRA。",
+    privacy: "清除信函会去掉你加入的内容。屏幕上已有的回复会保留到你替换它为止。文件和照片只在本页读取，不会上传。口述使用浏览器的语音识别；在部分浏览器里，音频会送到浏览器自带的语音服务，只有识别出的文字回到本页。",
     replyHeading: "你的回复",
     replyNote: "可以把这份回复带走。它不是原信的副本。",
-    replyEmpty: "粘贴信函或选择一条已保存的说明后，回复会出现在这里。",
-    needLetter: "请先粘贴信函，或在下面选择一条已保存的说明。",
+    replyEmpty: "加入信函或选择一条已保存的说明后，回复会出现在这里。",
+    needLetter: "请先加入信函（粘贴、上传、拍照或口述），或在下面选择一条已保存的说明。",
+    readingFile: "正在本页读取文件，不会上传。",
+    readingPhoto: "正在本页读取照片中的文字，不会上传。",
+    added: "已加入信函框。可以再加一段，然后写成回复。",
+    fileTooBig: "这个文件超过 12 MB。请换成较小的文件，或改为粘贴。",
+    fileKind: "本页读不了这种文件。请用文本、PDF、Word（.docx）或 RTF，或改为拍照。",
+    fileEmpty: "这个文件里没有可读文字。请换一个文件，或改为粘贴。",
+    noTextLayer: "这份 PDF 没有可复制的文字层。请改为拍照，或粘贴文字。",
+    photoEmpty: "照片里没有读出文字。请换一张更清晰的 JPEG 或 PNG，或改为粘贴。",
+    speechOn: "正在听。说完后按停止口述。识别出的文字会加进信函框。",
+    speechOff: "已停止口述。",
+    speechMissing: "这个浏览器不能口述。请改为粘贴、上传或拍照。",
+    speechError: "口述没有成功。请再试一次，或改为粘贴。",
     copy: "复制",
     download: "下载",
     keep: "留在此浏览器",
@@ -147,6 +194,147 @@ function setStatus(message) {
   $("action-status").textContent = message || "";
 }
 
+function setIntake(message) {
+  $("intake-status").textContent = message || "";
+}
+
+let recognition = null;
+let speechPrefix = "";
+
+function stopSpeech() {
+  const current = recognition;
+  if (!current) return;
+  recognition = null;
+  current.onend = null;
+  current.onerror = null;
+  try { current.stop(); } catch { /* already stopped */ }
+  const button = $("speak");
+  button.setAttribute("aria-pressed", "false");
+  button.textContent = t("speak");
+}
+
+function startSpeech() {
+  const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Ctor) {
+    setIntake(t("speechMissing"));
+    return;
+  }
+  stopSpeech();
+  const rec = new Ctor();
+  recognition = rec;
+  speechPrefix = $("letter-text").value;
+  rec.lang = lang === "zh" ? "zh-CN" : "en-CA";
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.onresult = (event) => {
+    let transcript = "";
+    for (let i = 0; i < event.results.length; i += 1) {
+      transcript += event.results[i][0].transcript;
+    }
+    $("letter-text").value = joinLetter(speechPrefix, transcript);
+  };
+  rec.onerror = (event) => {
+    if (!event || event.error === "aborted" || event.error === "no-speech") return;
+    setIntake(t("speechError"));
+  };
+  rec.onend = () => {
+    if (recognition !== rec) return;
+    recognition = null;
+    $("speak").setAttribute("aria-pressed", "false");
+    $("speak").textContent = t("speak");
+    setIntake(t("speechOff"));
+  };
+  try {
+    rec.start();
+    $("speak").setAttribute("aria-pressed", "true");
+    $("speak").textContent = t("speakStop");
+    setIntake(t("speechOn"));
+  } catch {
+    recognition = null;
+    $("speak").setAttribute("aria-pressed", "false");
+    $("speak").textContent = t("speak");
+    setIntake(t("speechMissing"));
+  }
+}
+
+function toggleSpeech() {
+  if (recognition) {
+    stopSpeech();
+    setIntake(t("speechOff"));
+    return;
+  }
+  startSpeech();
+}
+
+function appendLetter(text) {
+  const box = $("letter-text");
+  box.value = joinLetter(box.value, text);
+  box.focus();
+}
+
+async function readFile(file) {
+  if (!file) return;
+  if (file.size > MAX_FILE_BYTES) {
+    setIntake(t("fileTooBig"));
+    return;
+  }
+  const kind = fileKind(file.name, file.type);
+  if (kind === "image") {
+    await readPhoto(file);
+    return;
+  }
+  setIntake(t("readingFile"));
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let text = "";
+    if (kind === "pdf") text = await textFromPdfBytes(bytes);
+    else if (kind === "docx") text = await textFromDocxBytes(bytes);
+    else if (kind === "rtf") text = textFromRtf(decodeTextBytes(bytes));
+    else if (kind === "text" || looksLikeText(bytes)) text = decodeTextBytes(bytes);
+    else {
+      setIntake(t("fileKind"));
+      return;
+    }
+    if (!String(text).trim()) {
+      setIntake(kind === "pdf" ? t("noTextLayer") : t("fileEmpty"));
+      return;
+    }
+    appendLetter(text);
+    setIntake(t("added"));
+  } catch {
+    setIntake(t("fileEmpty"));
+  }
+}
+
+async function readPhoto(file) {
+  if (!file) return;
+  if (file.size > MAX_FILE_BYTES) {
+    setIntake(t("fileTooBig"));
+    return;
+  }
+  setIntake(t("readingPhoto"));
+  try {
+    const text = await recognizeImage(file);
+    if (!String(text).trim()) {
+      setIntake(t("photoEmpty"));
+      return;
+    }
+    appendLetter(text);
+    setIntake(t("added"));
+  } catch {
+    setIntake(t("photoEmpty"));
+  }
+}
+
+function bindPicker(input, reader) {
+  input.addEventListener("change", async () => {
+    const file = input.files && input.files[0];
+    input.value = "";
+    stopSpeech();
+    await reader(file);
+  });
+}
+
 function applyChrome() {
   const s = STRINGS[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
@@ -159,6 +347,11 @@ function applyChrome() {
   $("letter-note").textContent = s.letterNote;
   $("letter-label").textContent = s.letterLabel;
   $("letter-text").setAttribute("aria-label", s.letterLabel);
+  $("composer-label").textContent = s.composerLabel;
+  $("upload-file").textContent = s.uploadFile;
+  $("take-photo").textContent = s.takePhoto;
+  $("upload-photo").textContent = s.uploadPhoto;
+  $("speak").textContent = $("speak").getAttribute("aria-pressed") === "true" ? s.speakStop : s.speak;
   $("write").textContent = s.write;
   $("sample").textContent = s.sample;
   $("clear-letter").textContent = s.clearLetter;
@@ -434,18 +627,30 @@ function publishHeight() {
 
 $("letter-form").addEventListener("submit", (event) => {
   event.preventDefault();
+  stopSpeech();
   writeReply(null);
 });
 
 $("sample").addEventListener("click", () => {
+  stopSpeech();
   $("letter-text").value = SAMPLE;
   $("letter-text").focus();
 });
 
 $("clear-letter").addEventListener("click", () => {
+  stopSpeech();
   $("letter-text").value = "";
+  setIntake("");
   $("letter-text").focus();
 });
+
+$("upload-file").addEventListener("click", () => $("file-input").click());
+$("take-photo").addEventListener("click", () => $("camera-input").click());
+$("upload-photo").addEventListener("click", () => $("photo-input").click());
+$("speak").addEventListener("click", toggleSpeech);
+bindPicker($("file-input"), readFile);
+bindPicker($("camera-input"), readPhoto);
+bindPicker($("photo-input"), readPhoto);
 
 $("copy").addEventListener("click", () => { copyReply(); });
 $("download").addEventListener("click", downloadReply);
@@ -462,6 +667,7 @@ $("lang-en").addEventListener("click", () => setLang("en"));
 $("lang-zh").addEventListener("click", () => setLang("zh"));
 
 function setLang(next) {
+  stopSpeech();
   lang = next === "zh" ? "zh" : "en";
   try { localStorage.setItem(LANG_KEY, lang); } catch { /* ignore */ }
   applyChrome();

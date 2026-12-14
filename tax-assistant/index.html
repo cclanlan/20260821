@@ -13,7 +13,7 @@
   <header class="top">
     <div class="brand">
       <p class="mark" id="mark">Letter desk</p>
-      <p class="sub" id="sub">Paste a CRA letter. Get a plain-language reply you can keep.</p>
+      <p class="sub" id="sub">Paste, upload, photograph, or speak a CRA letter. Get a plain-language reply you can keep.</p>
     </div>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" id="lang-en" aria-pressed="true">English</button>
@@ -33,15 +33,26 @@
       <form id="letter-form">
         <label class="sr" for="letter-text" id="letter-label">CRA letter</label>
         <textarea id="letter-text" name="letter" spellcheck="true" autocomplete="off" autocapitalize="off"></textarea>
+        <div class="composer" role="group" aria-labelledby="composer-label">
+          <p class="sr" id="composer-label">Ways to add the letter</p>
+          <button type="button" id="upload-file">Upload a file</button>
+          <button type="button" id="take-photo">Take a photo</button>
+          <button type="button" id="upload-photo">Upload a photo</button>
+          <button type="button" id="speak" aria-pressed="false">Speak</button>
+          <input id="file-input" type="file" accept=".txt,.text,.md,.csv,.log,.rtf,.pdf,.docx,text/plain,application/pdf,application/rtf" hidden>
+          <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+          <input id="photo-input" type="file" accept="image/*" hidden>
+        </div>
+        <p class="intake" id="intake-status" role="status"></p>
         <div class="row">
           <button type="submit" class="primary" id="write">Write a reply</button>
           <button type="button" id="sample">Try a sample letter</button>
           <button type="button" id="clear-letter">Clear letter</button>
         </div>
       </form>
-      <p class="privacy" id="privacy">Clear letter removes the paste. A reply already on screen stays until you replace it. Nothing on this page is sent to CRA.</p>
+      <p class="privacy" id="privacy">Clear letter removes what you added. A reply already on screen stays until you replace it. Files and photos are read on this page and are not uploaded. Speech uses your browser’s recognition; on some browsers that sends the audio to the browser’s own speech service, and only the words come back to this page.</p>
     </section>
-    <section class="sheet reply-sheet" aria-labelledby="reply-heading">
+    <section class="sheet reply-sheet" id="reply" aria-labelledby="reply-heading">
       <div class="sheet-head">
         <h2 id="reply-heading">Your reply</h2>
         <p class="sheet-note" id="reply-note">Take this with you. It is not a copy of the letter.</p>
