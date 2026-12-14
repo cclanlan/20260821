@@ -1,0 +1,6 @@
+/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */
+
+Tesseract.js 5.1.1 and tesseract.js-core 5.1.1 are Apache-2.0.
+The English traineddata file is the 4.0.0_fast set published for Tesseract.
+These files are stored here so a photo can be read in the browser. The photo is not uploaded.
+
