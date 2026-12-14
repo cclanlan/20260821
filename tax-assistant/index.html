@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Letter desk — preliminary CRA letter help</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23f3efe4' width='32' height='32'/%3E%3Cpath fill='%231f4d45' d='M7 5h14l4 4v18H7z'/%3E%3Cpath fill='%23f3efe4' d='M21 5v4h4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#letter-text">Skip to the letter</a>
+  <header class="top">
+    <div class="brand">
+      <p class="mark" id="mark">Letter desk</p>
+      <p class="sub" id="sub">Paste a CRA letter. Get a plain-language reply you can keep.</p>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="lang-en" aria-pressed="true">English</button>
+      <button type="button" id="lang-zh" aria-pressed="false">中文</button>
+    </div>
+  </header>
+  <div class="disclaimer" role="note" id="disclaimer">
+    <p id="disclaimer-line">Preliminary help only. This is not a CRA filing, not official tax advice, and not a substitute for the firm.</p>
+    <p class="disclaimer-more" id="disclaimer-more">CRA is the Canada Revenue Agency. The letter stays in this browser. This page does not upload it.</p>
+  </div>
+  <main>
+    <section class="sheet letter-sheet" aria-labelledby="letter-heading">
+      <div class="sheet-head">
+        <h2 id="letter-heading">The letter</h2>
+        <p class="sheet-note" id="letter-note">Lay the letter here. Take your social insurance number out first if it is printed on it.</p>
+      </div>
+      <form id="letter-form">
+        <label class="sr" for="letter-text" id="letter-label">CRA letter</label>
+        <textarea id="letter-text" name="letter" spellcheck="true" autocomplete="off" autocapitalize="off"></textarea>
+        <div class="row">
+          <button type="submit" class="primary" id="write">Write a reply</button>
+          <button type="button" id="sample">Try a sample letter</button>
+          <button type="button" id="clear-letter">Clear letter</button>
+        </div>
+      </form>
+      <p class="privacy" id="privacy">Clear letter removes the paste. A reply already on screen stays until you replace it. Nothing on this page is sent to CRA.</p>
+    </section>
+    <section class="sheet reply-sheet" aria-labelledby="reply-heading">
+      <div class="sheet-head">
+        <h2 id="reply-heading">Your reply</h2>
+        <p class="sheet-note" id="reply-note">Take this with you. It is not a copy of the letter.</p>
+      </div>
+      <div id="reply-body" aria-live="polite">
+        <p class="placeholder" id="reply-empty">A reply will appear here after you paste a letter or choose a saved explanation.</p>
+      </div>
+      <div class="reply-actions" id="reply-actions" hidden>
+        <button type="button" id="copy">Copy</button>
+        <button type="button" id="download">Download</button>
+        <button type="button" id="keep">Keep on this browser</button>
+        <button type="button" id="print">Print</button>
+      </div>
+      <p class="status" id="action-status" role="status"></p>
+      <div id="kept-wrap" hidden>
+        <h3 id="kept-heading">Kept on this browser</h3>
+        <ul id="kept"></ul>
+      </div>
+    </section>
+    <section class="sheet search-sheet" aria-labelledby="search-heading">
+      <div class="sheet-head">
+        <h2 id="search-heading">Saved explanations</h2>
+        <p class="sheet-note" id="search-note">Search the explanations kept with this page, or browse the list.</p>
+      </div>
+      <label class="sr" for="query" id="query-label">Search saved explanations</label>
+      <input id="query" type="search" autocomplete="off">
+      <p class="count" id="count"></p>
+      <ul id="results"></ul>
+      <div id="preview" hidden></div>
+    </section>
+  </main>
+  <details class="mount" id="mount">
+    <summary id="mount-summary">For the firm: put this on the website</summary>
+    <div class="mount-body" id="mount-body"></div>
+  </details>
+  <noscript>
+    <p class="noscript">This page needs JavaScript in the browser. It still does not send a letter to a server, and it still is not a CRA filing.</p>
+  </noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
